@@ -8,7 +8,7 @@ import unicodedata
 from collections import Counter
 
 
-# ── Etapas individuais ────────────────────────────────────────────────────────
+# Etapas individuais
 
 def remover_artefactos(texto: str) -> str:
     """Remove caracteres de controlo e símbolos inválidos."""
@@ -59,7 +59,7 @@ def remover_cabecalhos_rodapes(texto: str) -> str:
     return "\n".join(limpas)
 
 
-# ── Pipeline configurável ─────────────────────────────────────────────────────
+# Pipeline configurável 
 
 # Ordem e nome das etapas (o nome é usado na interface)
 ETAPAS_PIPELINE = {

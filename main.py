@@ -1,7 +1,5 @@
 """
 main.py - Interface gráfica e ponto de entrada da aplicação
-Normalização de Texto com Pipeline de Pré-Processamento e SLMs
-Laboratório de Programação – 1º ano | Etapa 1
 """
 
 import customtkinter as ctk
@@ -12,12 +10,11 @@ from pipeline import ETAPAS_PIPELINE, correr_pipeline
 from prompts import preparar_prompts
 
 
-# ── Aparência global ──────────────────────────────────────────────────────────
+# Aparência global 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -36,7 +33,7 @@ class App(ctk.CTk):
 
         self._construir_interface()
 
-    # ── Construção da interface ───────────────────────────────────────────────
+    # Construção da interface 
 
     def _construir_interface(self):
         # Barra lateral
@@ -138,7 +135,7 @@ class App(ctk.CTk):
         caixa.insert("end", texto)
         caixa.configure(state="disabled")
 
-    # ── Callbacks dos botões ──────────────────────────────────────────────────
+    # Callbacks dos botões
 
     def _atualizar_label_chunk(self, valor):
         self._label_chunk.configure(text=f"{int(float(valor))} caracteres")
@@ -229,7 +226,6 @@ class App(ctk.CTk):
         self._abas.set("1 · Texto Bruto")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 if __name__ == "__main__":
     app = App()
     app.mainloop()
