@@ -1,0 +1,32 @@
+Introdução
+Este relatório documenta as principais funções da aplicação TextNorm Pipeline, um sistema de pré-processamento de texto que suporta ficheiros nos formatos PDF, DOCX e TXT. A aplicação está organizada em quatro módulos: extracao.py, pipeline.py, prompts.py e main.py.
+
+1. extracao.py — Extração de Texto
+Módulo responsável por ler ficheiros e extrair o seu conteúdo textual.
+extrair_texto(caminho) — Função principal do módulo. Recebe o caminho de um ficheiro e extrai o seu texto consoante a extensão (.txt, .pdf ou .docx). Para ficheiros TXT, tenta múltiplos encodings (UTF-8, Latin-1, CP1252) antes de recorrer a um modo de substituição. Para PDF, utiliza a biblioteca pdfplumber para extrair texto página a página. Para DOCX, usa python-docx para percorrer todos os parágrafos do documento. Lança ValueError para formatos não suportados.
+
+2. pipeline.py — Limpeza e Pré-Processamento
+Módulo que define as etapas de limpeza do texto. Cada função corresponde a uma etapa independente e configurável através da interface.
+remover_artefactos(texto) — Remove caracteres de controlo, caracteres de substituição Unicode e caracteres da área de uso privado, que surgem frequentemente em textos extraídos de PDFs.
+normalizar_encoding(texto) — Normaliza o texto para a forma NFC do Unicode e converte caracteres tipográficos especiais para os seus equivalentes simples, como aspas tipográficas para aspas normais e travessão para hífen.
+remover_quebras_erradas(texto) — Remove quebras de linha que ocorrem no meio de frases, situação comum em textos extraídos de PDFs, substituindo-as por um espaço quando a linha não termina com pontuação final.
+reconstruir_paragrafos(texto) — Normaliza sequências de três ou mais linhas em branco consecutivas para uma única linha em branco, preservando a separação entre parágrafos sem espaçamento excessivo.
+normalizar_espacos_pontuacao(texto) — Elimina espaços múltiplos e tabulações, corrige espaços antes de sinais de pontuação e garante um espaço após pontuação quando seguida de texto.
+remover_cabecalhos_rodapes(texto) — Identifica e remove linhas que se repetem três ou mais vezes ao longo do documento, correspondendo tipicamente a cabeçalhos e rodapés de páginas.
+correr_pipeline(texto, etapas_ativas) — Função de orquestração da pipeline. Recebe o texto e um dicionário que indica quais etapas estão ativas, aplicando-as sequencialmente pela ordem definida em ETAPAS_PIPELINE.
+
+3. prompts.py — Preparação de Prompts
+Módulo responsável por detetar o idioma do texto, dividi-lo em blocos e gerar prompts prontos a enviar para um modelo de linguagem.
+detetar_idioma(texto) — Analisa os primeiros 500 caracteres do texto e conta a ocorrência de palavras funcionais características do Português, Inglês e Espanhol. Retorna o idioma com maior pontuação, ou "Desconhecido" caso nenhuma palavra seja reconhecida.
+dividir_em_chunks(texto, tamanho, sobreposicao) — Divide o texto em blocos de tamanho configurável, respeitando a separação por parágrafos. Quando um parágrafo excede o tamanho máximo, divide-o por frases. Inclui uma sobreposição entre chunks consecutivos (por omissão, 100 caracteres) para preservar contexto entre blocos.
+preparar_prompts(texto_limpo, tamanho_chunk) — Função principal do módulo. Chama detetar_idioma e dividir_em_chunks, seleciona o template de prompt adequado ao idioma detetado e formata cada chunk num prompt completo. Retorna um dicionário com o idioma, a lista de chunks e a lista de prompts gerados.
+
+4. main.py — Interface Gráfica
+Módulo principal da aplicação. Define a janela e toda a lógica de interação com o utilizador, usando a biblioteca CustomTkinter.
+App.__init__(self) — Inicializa a janela principal, define o título, dimensões e variáveis de estado (texto bruto, texto limpo, dados de prompts, checkboxes e tamanho do chunk). Chama _construir_interface() para montar os elementos visuais.
+_construir_interface(self) — Constrói toda a interface gráfica: a barra lateral com o botão de upload, checkboxes das etapas da pipeline, slider do tamanho do chunk e botões de ação; e a área principal com três abas (Texto Bruto, Texto Limpo e Prompts).
+_carregar_ficheiro(self) — Abre uma caixa de diálogo para o utilizador selecionar um ficheiro. Chama extrair_texto() e exibe o conteúdo na aba "Texto Bruto", limpando resultados de execuções anteriores.
+_correr_limpeza(self) — Lê as etapas ativas nas checkboxes e executa correr_pipeline() sobre o texto bruto. Apresenta o resultado na aba "Texto Limpo" com informação sobre o número de etapas aplicadas e a variação no número de caracteres.
+_correr_prompts(self) — Executa preparar_prompts() sobre o texto limpo (ou bruto, caso o utilizador confirme). Preenche o seletor de chunks na aba "Prompts" e exibe o primeiro prompt gerado.
+_mostrar_chunk(self, selecao) — Callback do seletor de chunks. Apresenta na caixa de texto o prompt correspondente ao chunk selecionado pelo utilizador.
+_reiniciar(self) — Limpa todas as variáveis de estado e restaura a interface ao estado inicial, apagando os textos de todas as abas e repondo as etiquetas informativas.
