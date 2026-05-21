@@ -37,4 +37,4 @@ def extrair_texto(caminho: str) -> str:
         return "\n".join(linhas)
 
     else:
-        raise ValueError(f"Formato não suportado: .{extensao}")
+        raise ValueError(f"formato não suportado: .{extensao}")
